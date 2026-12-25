@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="BanglaBeam — Live TV streaming">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>BanglaBeam</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--surface:#0d1a2b;--surface2:#13243a;--surface3:#1b304a;--line:#263b55;--muted:#9aacc1;--text:#f4f7fb;--accent:#f04452;--accent2:#ff7b58;--good:#19c995;--shadow:0 14px 40px #0005}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -20%,#173451 0,transparent 55%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh}.app{min-height:100dvh;display:flex;flex-direction:column;max-width:1160px;margin:auto;padding-bottom:env(safe-area-inset-bottom)}
+header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid #263b5588;background:#081625eF;backdrop-filter:blur(16px);position:sticky;top:0;z-index:10}
+.brand-wrap{display:flex;align-items:center;gap:10px;min-width:0}.brand-logo{width:34px;height:34px;border-radius:11px;flex:none}.brand{font-size:20px;font-weight:900;letter-spacing:.2px;background:linear-gradient(90deg,#34d399,#f87171,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.header-actions{display:flex;align-items:center;gap:8px;min-width:0}.search{width:min(270px,38vw);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:white;font:inherit;font-size:13px;outline:none}.search:focus{border-color:#e75a68;box-shadow:0 0 0 3px #f0445222}
+.icon-btn,.action-btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:9px 11px;font:inherit;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}.icon-btn{font-size:17px;padding:7px 10px}.icon-btn.active,.action-btn.active{border-color:#f04452;background:#4a202d}
+.player-wrap{padding:14px 14px 0}.player-card{overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#02070d;box-shadow:var(--shadow)}
+.player{position:relative;width:100%;aspect-ratio:16/9;max-height:56vh;background:#000;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:contain;background:#000}
+.overlay{position:absolute;inset:auto 14px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none;text-shadow:0 1px 5px #000}
+.now{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.live-dot{display:inline-block;width:7px;height:7px;background:#fb5362;border-radius:50%;margin-right:7px;box-shadow:0 0 10px #fb5362}
+.unmute-btn{pointer-events:auto;border:1px solid #ffffff55;background:#102033eF;color:#fff;border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer}.unmute-btn[hidden]{display:none}
+.player-error{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center;background:#02070ddf;backdrop-filter:blur(5px);z-index:4}.player-error[hidden]{display:none}
+.player-error-box{max-width:360px;padding:18px;border-radius:15px;background:#102033;border:1px solid #7b303b;font-size:13px;line-height:1.5;font-weight:650;display:flex;flex-direction:column;gap:12px}
+.error-actions{display:flex;justify-content:center;gap:8px}.err-btn{border:1px solid var(--line);background:var(--surface3);color:#fff;border-radius:9px;padding:8px 13px;font-size:12px;font-weight:800;cursor:pointer}.err-btn.primary{background:#8c2634;border-color:#b23b4b}
+.player-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#0b1726;border-top:1px solid #1c3046}.playing-label{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.toolbar-actions{display:flex;gap:7px;flex:none}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 10px;scrollbar-width:none}.categories::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--surface);color:#c8d4e2;border-radius:999px;padding:8px 13px;white-space:nowrap;font-size:12px;font-weight:700;cursor:pointer}.chip.active{background:linear-gradient(120deg,#a92d43,#7b293b);border-color:#d34b5c;color:white}
+.list-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:14px;font-weight:850}.muted{color:var(--muted);font-weight:550;font-size:11px}
+.channel-scroll{min-height:220px;flex:1;overflow:visible;padding:0 14px 28px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.channel{position:relative;min-width:0;min-height:112px;background:linear-gradient(145deg,#12243a,#0c1929);border:1px solid var(--line);border-radius:14px;padding:12px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:white;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.channel:active{transform:scale(.975)}.channel.selected{border-color:var(--accent);background:linear-gradient(145deg,#382131,#182338);box-shadow:0 0 0 1px #f0445233}
+.logo{width:58px;height:48px;border-radius:10px;background:#f5f7fa;border:1px solid #d6deea;display:grid;place-items:center;overflow:hidden;font-size:15px;font-weight:900;color:#20334a;letter-spacing:.4px}
+.logo img{display:block;width:100%;height:100%;object-fit:contain;padding:4px;background:#f5f7fa}.channel-name{font-size:11px;font-weight:750;text-align:center;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+.fav-toggle{position:absolute;top:6px;right:7px;border:0;background:#081625bb;color:#f6c95d;border-radius:8px;width:27px;height:27px;font-size:16px;cursor:pointer}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.status{padding:0 16px 10px;color:var(--muted);font-size:11px}.status.online{color:#54d6ae}.status.offline{color:#ffb56d}
+.install-tip{display:none;margin:0 14px 12px;padding:11px 13px;border:1px solid #28604f;background:#0c2a27;border-radius:12px;font-size:12px;color:#baf5df;align-items:center;justify-content:space-between;gap:8px}.install-tip.show{display:flex}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.channel{min-height:125px}.logo{width:64px;height:54px}}
+@media(min-width:900px){.app{padding-left:12px;padding-right:12px}.grid{grid-template-columns:repeat(6,minmax(0,1fr))}.player-wrap{max-width:850px;width:100%;margin:auto}.player{max-height:48vh}.channel-scroll{width:100%}}
+@media(max-width:380px){header{padding:0 10px}.brand{font-size:18px}.search{width:34vw;padding:9px}.grid{gap:7px}.channel{min-height:100px}.logo{width:52px;height:43px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand-wrap"><img class="brand-logo" src="./icon.svg" alt=""><div class="brand">BanglaBeam</div></div>
+  <div class="header-actions">
+    <input class="search" id="search" type="search" placeholder="চ্যানেল খুঁজুন…" aria-label="চ্যানেল খুঁজুন">
+    <button class="icon-btn" id="installBtn" type="button" title="Install app" hidden>⇩</button>
+  </div>
+</header>
+<section class="player-wrap">
+  <div class="player-card">
+    <div class="player">
+      <video id="video" playsinline autoplay muted controls preload="none"></video>
+      <div class="player-error" id="playerError" hidden><div class="player-error-box">
+        <div id="playerErrorText">চ্যানেলটি চালানো যাচ্ছে না। অন্য চ্যানেল চেষ্টা করুন।</div>
+        <div class="error-actions"><button class="err-btn primary" id="retryBtn" type="button">আবার চেষ্টা</button><button class="err-btn" id="nextBtn" type="button">পরের চ্যানেল</button></div>
+      </div></div>
+      <div class="overlay"><div class="now" id="now"><span class="live-dot"></span>চ্যানেল লোড হচ্ছে…</div><button class="unmute-btn" id="unmuteBtn" type="button">🔊 Unmute</button></div>
+    </div>
+    <div class="player-toolbar"><div class="playing-label" id="playingLabel">একটি চ্যানেল নির্বাচন করুন</div><div class="toolbar-actions"><button class="action-btn" id="favCurrentBtn" type="button">☆ Favorite</button><button class="action-btn" id="historyBtn" type="button">History</button></div></div>
+  </div>
+</section>
+<div class="install-tip" id="installTip"><span>BanglaBeam অ্যাপ হিসেবে ইনস্টল করুন</span><button class="action-btn" id="tipInstallBtn">Install</button></div>
+<nav class="categories" id="categories" aria-label="Channel categories"></nav>
+<div class="list-head"><span id="listTitle">চ্যানেলসমূহ</span><span class="muted" id="count">লোড হচ্ছে…</span></div>
+<div class="status" id="status">সার্ভারের সঙ্গে সংযোগ করা হচ্ছে…</div>
+<main class="channel-scroll"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>কোনো চ্যানেল পাওয়া যায়নি।</div></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+'use strict';
+const DATA_URL='https://freevision30-default-rtdb.asia-southeast1.firebasedatabase.app/channels.json';
+const IPTV_CHANNELS_URL='https://iptv-org.github.io/api/channels.json';
+const IPTV_LOGOS_URL='https://iptv-org.github.io/api/logos.json';
+const KEYS={channels:'banglabeam_channels_v2',history:'banglabeam_recent_v2',favorites:'banglabeam_favorites_v2',failed:'banglabeam_failed_v2',logos:'banglabeam_logos_v2'};
+const MAX_HISTORY=20,CHANNEL_TTL=10*60*1000,LOGO_TTL=24*60*60*1000,FAIL_TTL=30*60*1000,MAX_AUTO_SKIPS=8,LOAD_TIMEOUT=15000;
+const PRESET=['All','Bangladesh','Sports','News','Entertainment','Movies','Music','Kids','Islamic','Documentary','Lifestyle & Cooking','General','Favorites','History'];
+const $=id=>document.getElementById(id);
+const video=$('video'),grid=$('grid'),empty=$('empty'),nowEl=$('now'),playerError=$('playerError'),playerErrorText=$('playerErrorText'),categoriesEl=$('categories'),searchEl=$('search'),countEl=$('count'),statusEl=$('status');
+let channels=[],shownChannels=[],activeCategory='All',active=null,hls=null,attemptToken=0,loadTimer=null,settled=false,logoExact=new Map(),logoCompact=new Map(),viewMode='category';
+const get=(o,keys)=>{for(const k of keys)if(o&&o[k]!=null&&o[k]!=='')return o[k];return ''};
+const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch{return fallback}};
+const write=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch{}};
+const safeUrl=raw=>{try{const u=new URL(String(raw||'').trim());return u.protocol==='https:'||u.protocol==='http:'}catch{return false}};
+const norm=s=>String(s||'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/\b(hd|fhd|uhd|sd|tv|channel|live)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+const compact=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function setStatus(msg,type=''){statusEl.textContent=msg;statusEl.className='status '+type}
+function getHistory(){const a=read(KEYS.history,[]);return Array.isArray(a)?a:[]}
+function getFavorites(){const a=read(KEYS.favorites,[]);return Array.isArray(a)?a:[]}
+function recordHistory(id){write(KEYS.history,[id,...getHistory().filter(x=>x!==id)].slice(0,MAX_HISTORY))}
+function isFavorite(id){return getFavorites().includes(id)}
+function toggleFavorite(id){let a=getFavorites();a=a.includes(id)?a.filter(x=>x!==id):[id,...a];write(KEYS.favorites,a);render();updateCurrentFavorite()}
+function getFailed(){const now=Date.now(),o=read(KEYS.failed,{}),clean={};for(const [k,v] of Object.entries(o||{}))if(typeof v==='number'&&v>now)clean[k]=v;write(KEYS.failed,clean);return clean}
+function markFailed(id){const m=getFailed();m[id]=Date.now()+FAIL_TTL;write(KEYS.failed,m)}
+function clearFailed(id){const m=getFailed();if(id in m){delete m[id];write(KEYS.failed,m)}}
+function isBangladeshi(c){const t=`${c.name} ${c.country} ${c.rawCat}`.toLowerCase();return /\b(bd|bangladesh|bangla|somoy|jamuna|dbc|ekattor|independent|channel\s*24|71|atn|b\s*tv|t\s*sports|gazi|ntv|rtv|banglavision|boishakhi|ekushay|nagorik|deepto|my\s*tv|mohona|ananda|bijoy|asian\s*tv|nexus|global\s*tv|green\s*tv|madani|peace\s*bangla)\b/.test(t)}
+function detectCategory(name,rawCat){const cat=String(rawCat||'').toLowerCase(),t=String(name||'').toLowerCase();
+ if(/\b(gazi(\s*tv)?|g\s*tv)\b/.test(t))return'Entertainment';
+ if(/\b(sony\s*bbc\s*earth|bbc\s*earth)\b/.test(t))return'Documentary';
+ if(cat.includes('sport')||/\b(sports?|cricket|football|soccer|ten\s*sports|sony\s*ten|star\s*sports|espn|t\s*sports|willow|ptv\s*sports)\b/.test(t))return'Sports';
+ if(cat.includes('news')||/\b(news|somoy|jamuna|dbc|ekattor|independent|channel\s*24|71|atn\s*news|bbc|cnn|aljazeera|wion|ndtv)\b/.test(t))return'News';
+ if(cat.includes('kid')||cat.includes('cartoon')||/\b(kids?|cartoon|nick|nickelodeon|pogo|disney|sonic|hungama|cartoon\s*network)\b/.test(t))return'Kids';
+ if(cat.includes('islam')||cat.includes('quran')||/\b(islam|islamic|quran|makkah|madinah|madani|peace|deen|hidayah)\b/.test(t))return'Islamic';
+ if(cat.includes('docu')||cat.includes('science')||cat.includes('history')||cat.includes('nature')||/\b(discovery|nat\s*geo|national geographic|animal planet|history|science|documentary)\b/.test(t))return'Documentary';
+ if(cat.includes('life')||cat.includes('food')||cat.includes('cook')||/\b(tlc|food|cook|cooking|recipe|kitchen|fashion|travel|lifestyle)\b/.test(t))return'Lifestyle & Cooking';
+ if(cat.includes('music')||/\b(music|masti|9xm|mtv|vh1|b4u music|zoom)\b/.test(t))return'Music';
+ if(cat.includes('movie')||cat.includes('cinema')||/\b(movies?|cinema|film|b4u movies|sony max|zee cinema|star gold)\b/.test(t))return'Movies';
+ if(cat.includes('entertain')||cat.includes('drama')||/\b(star plus|colors|zee tv|sony tv|star jalsha|zee bangla|sun tv|channel i|ntv|rtv|banglavision|atn bangla)\b/.test(t))return'Entertainment';
+ return'General'}
+function normalize(raw){const arr=Array.isArray(raw)?raw:Object.entries(raw||{}).map(([key,value])=>({key,...value}));
+ return arr.map((x,i)=>{const name=String(get(x,['name','channelName','title','channel_name'])||'').trim(),rawCat=String(get(x,['category','type','group','genre'])||''),country=String(get(x,['country','region','lang','language'])||''),url=String(get(x,['url','streamUrl','stream_url','link','m3u8','source'])||'').trim(),logo=String(get(x,['logo','logoUrl','logo_url','image','imageUrl','image_url','icon','iconUrl','icon_url','channelLogo','channel_logo','thumbnail','poster'])||'').trim();
+ const id=String(get(x,['id','key','channelId'])||`${i}-${name}`).trim();return{id,name,country,rawCat,url,logo:safeUrl(logo)?logo:'',category:detectCategory(name,rawCat),isBd:false}}).filter(x=>x.name&&safeUrl(x.url)).map(x=>({...x,isBd:isBangladeshi(x)}))}
+function sortBd(list){return[...list].sort((a,b)=>(b.isBd?1:0)-(a.isBd?1:0)||a.name.localeCompare(b.name))}
+function byIds(ids){const map=new Map(channels.map(c=>[c.id,c]));return ids.map(id=>map.get(id)).filter(Boolean)}
+function pickNext(pool,exclude=new Set()){const failed=getFailed(),recent=new Set(getHistory().slice(0,5));let a=pool.filter(c=>!exclude.has(c.id)&&!(c.id in failed)&&!recent.has(c.id));if(!a.length)a=pool.filter(c=>!exclude.has(c.id)&&!(c.id in failed));if(!a.length)a=pool.filter(c=>!exclude.has(c.id));return a.length?a[Math.floor(Math.random()*a.length)]:null}
+function applyLogoIndex(data){logoExact=new Map(data.exact||[]);logoCompact=new Map(data.compact||[])}
+function findLogo(name){const n=norm(name),c=compact(name);return logoExact.get(name.toLowerCase())||logoExact.get(n)||logoCompact.get(c)||logoCompact.get(compact(n))||''}
+async function loadLogos(){const cache=read(KEYS.logos,null);if(cache?.exp>Date.now()&&cache.data){applyLogoIndex(cache.data);render();return}
+ try{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),9000);const [a,b]=await Promise.all([fetch(IPTV_CHANNELS_URL,{signal:ctl.signal}),fetch(IPTV_LOGOS_URL,{signal:ctl.signal})]);clearTimeout(timer);if(!a.ok||!b.ok)return;const [chs,logos]=await Promise.all([a.json(),b.json()]);const idLogo=new Map();for(const l of logos){if(l?.channel&&safeUrl(l.url)){const u=l.url.replace(/^http:\/\//i,'https://');if(!idLogo.has(l.channel)||l.in_use)idLogo.set(l.channel,u)}}const exact=new Map(),comp=new Map();for(const ch of chs){const u=idLogo.get(ch?.id);if(!u)continue;for(const nm of[ch.name,...(ch.alt_names||[])].filter(Boolean)){const low=String(nm).toLowerCase().trim(),n=norm(nm),c=compact(nm);if(low&&!exact.has(low))exact.set(low,u);if(n&&!exact.has(n))exact.set(n,u);if(c&&!comp.has(c))comp.set(c,u)}}const data={exact:[...exact],compact:[...comp]};applyLogoIndex(data);write(KEYS.logos,{exp:Date.now()+LOGO_TTL,data});render()}catch(e){console.info('Logo index unavailable',e)}}
+function renderCategories(){const counts=new Map();channels.forEach(c=>counts.set(c.category,(counts.get(c.category)||0)+1));categoriesEl.replaceChildren();const values=PRESET.filter(v=>v==='All'||v==='Favorites'||v==='History'||v==='Bangladesh'||counts.has(v));
+ if(!values.includes(activeCategory))activeCategory='All';
+ values.forEach(v=>{const b=document.createElement('button');b.className='chip'+(v===activeCategory?' active':'');let total=v==='All'?channels.length:v==='Favorites'?getFavorites().length:v==='History'?getHistory().length:v==='Bangladesh'?channels.filter(c=>c.isBd).length:counts.get(v)||0;b.textContent=`${v==='All'?'সব':v==='Bangladesh'?'বাংলাদেশ':v==='Favorites'?'পছন্দের':v==='History'?'ইতিহাস':v} (${total})`;b.onclick=()=>{activeCategory=v;renderCategories();render()};categoriesEl.appendChild(b)})}
+function render(){const q=searchEl.value.trim().toLowerCase();let base=activeCategory==='Favorites'?byIds(getFavorites()):activeCategory==='History'?byIds(getHistory()):activeCategory==='Bangladesh'?channels.filter(c=>c.isBd):channels.filter(c=>activeCategory==='All'||c.category===activeCategory);
+ shownChannels=sortBd(base.filter(c=>!q||c.name.toLowerCase().includes(q)||c.country.toLowerCase().includes(q)));grid.replaceChildren();countEl.textContent=`${shownChannels.length} টি চ্যানেল`;empty.hidden=shownChannels.length>0;
+ $('listTitle').textContent=activeCategory==='Favorites'?'পছন্দের চ্যানেল':activeCategory==='History'?'সম্প্রতি দেখা':'চ্যানেলসমূহ';
+ for(const c of shownChannels){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.className='channel'+(active?.id===c.id?' selected':'');const logo=document.createElement('div');logo.className='logo';const sources=[c.logo,findLogo(c.name)].filter((u,i,a)=>u&&a.indexOf(u)===i);
+ if(sources.length){const img=document.createElement('img');let idx=0;img.src=sources[0];img.alt=c.name+' logo';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{if(++idx<sources.length)img.src=sources[idx];else{img.remove();logo.textContent=c.name.slice(0,2).toUpperCase()}};logo.appendChild(img)}else logo.textContent=c.name.slice(0,2).toUpperCase();
+ const name=document.createElement('div');name.className='channel-name';name.textContent=c.name;const fav=document.createElement('button');fav.type='button';fav.className='fav-toggle';fav.title=isFavorite(c.id)?'পছন্দ থেকে সরান':'পছন্দে যোগ করুন';fav.textContent=isFavorite(c.id)?'★':'☆';fav.setAttribute('aria-label',fav.title);fav.onclick=e=>{e.stopPropagation();toggleFavorite(c.id)};b.append(logo,name,fav);b.onclick=()=>play(c,{autoSkip:false});grid.appendChild(b)}}
+function updateCurrentFavorite(){const b=$('favCurrentBtn');b.textContent=active&&isFavorite(active.id)?'★ Favorite':'☆ Favorite';b.classList.toggle('active',!!active&&isFavorite(active.id))}
+function hideError(){playerError.hidden=true}
+function showError(msg){playerErrorText.textContent=msg;playerError.hidden=false}
+function cleanup(){clearTimeout(loadTimer);loadTimer=null;if(hls){hls.destroy();hls=null}video.onerror=null;video.onplaying=null;video.oncanplay=null;video.pause();video.removeAttribute('src');video.load()}
+function finishReady(token,c){if(token!==attemptToken||settled)return;settled=true;clearTimeout(loadTimer);clearFailed(c.id);recordHistory(c.id);hideError();$('playingLabel').textContent='এখন চলছে: '+c.name;updateCurrentFavorite();renderCategories()}
+function failPlay(token,c,msg,opts,tried,skipsLeft){if(token!==attemptToken||settled)return;settled=true;clearTimeout(loadTimer);cleanup();markFailed(c.id);
+ if(opts.autoSkip&&skipsLeft>0){const next=pickNext(shownChannels.length?shownChannels:channels,tried)||pickNext(channels,tried);if(next){$('playingLabel').textContent=`${c.name} চলছে না — ${next.name} চেষ্টা করা হচ্ছে`;play(next,{autoSkip:true,tried,skipsLeft:skipsLeft-1});return}}
+ showError(msg||`${c.name} চালানো যাচ্ছে না। আবার চেষ্টা করুন বা অন্য চ্যানেল বাছুন.`);$('playingLabel').textContent='প্লেব্যাক ব্যর্থ: '+c.name}
+async function play(c,opts={}){const autoSkip=opts.autoSkip!==false,tried=opts.tried||new Set(),skipsLeft=opts.skipsLeft??MAX_AUTO_SKIPS;tried.add(c.id);const token=++attemptToken;active=c;settled=false;cleanup();hideError();nowEl.innerHTML='<span class="live-dot"></span>'+escapeHtml(c.name);$('playingLabel').textContent='সংযোগ করা হচ্ছে: '+c.name;updateCurrentFavorite();render();
+ const ready=()=>finishReady(token,c),fail=msg=>failPlay(token,c,msg,{autoSkip},tried,skipsLeft);
+ video.onplaying=ready;video.onerror=()=>fail('ভিডিও স্ট্রিমে সমস্যা হয়েছে।');
+ const isHls=/\.m3u8($|\?)/i.test(c.url);
+ if(isHls&&window.Hls&&Hls.isSupported()){let recovered=false;hls=new Hls({enableWorker:true,lowLatencyMode:false,backBufferLength:30,manifestLoadingTimeOut:10000,levelLoadingTimeOut:12000});hls.on(Hls.Events.ERROR,(_,data)=>{if(!data?.fatal)return;if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&!recovered){recovered=true;hls.recoverMediaError();return}fail('HLS স্ট্রিম লোড করা যায়নি।')});hls.loadSource(c.url);hls.attachMedia(video)}
+ else{video.src=c.url;video.load()}
+ loadTimer=setTimeout(()=>{if(token===attemptToken&&!settled)fail(video.readyState<2?'স্ট্রিম লোড হতে সময়সীমা অতিক্রম করেছে।':'ভিডিও চালু হচ্ছে না।');},LOAD_TIMEOUT);
+ try{await video.play()}catch(e){/* autoplay may require a user gesture; controls remain available */}
+ $('unmuteBtn').hidden=!video.muted}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('unmuteBtn').addEventListener('click',async()=>{video.muted=false;try{await video.play()}catch{}$('unmuteBtn').hidden=!video.muted});
+video.addEventListener('volumechange',()=>$('unmuteBtn').hidden=!video.muted);
+$('retryBtn').onclick=()=>{if(active){clearFailed(active.id);play(active,{autoSkip:false})}};
+$('nextBtn').onclick=()=>{const n=pickNext(shownChannels.length?shownChannels:channels,new Set(active?[active.id]:[]))||pickNext(channels,new Set(active?[active.id]:[]));if(n)play(n)};
+$('favCurrentBtn').onclick=()=>{if(active)toggleFavorite(active.id)};
+$('historyBtn').onclick=()=>{activeCategory='History';renderCategories();render();$('listTitle').scrollIntoView({behavior:'smooth',block:'nearest'})};
+searchEl.addEventListener('input',render);
+window.addEventListener('online',()=>setStatus('ইন্টারনেট সংযুক্ত','online'));
+window.addEventListener('offline',()=>setStatus('ইন্টারনেট সংযোগ নেই — সংরক্ষিত চ্যানেল দেখানো হচ্ছে','offline'));
+async function loadChannels(){const cached=read(KEYS.channels,null);if(cached?.data?.length){channels=cached.data;renderCategories();render();setStatus('সংরক্ষিত চ্যানেল দেখানো হচ্ছে','online')}
+ try{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);const res=await fetch(DATA_URL,{signal:ctl.signal,cache:'no-store'});clearTimeout(timer);if(!res.ok)throw Error('HTTP '+res.status);const fresh=normalize(await res.json());if(!fresh.length)throw Error('Empty channel list');channels=fresh;write(KEYS.channels,{savedAt:Date.now(),data:fresh});renderCategories();render();setStatus('লাইভ চ্যানেল তালিকা আপডেট হয়েছে','online')}
+ catch(e){console.warn('Firebase channel load failed',e);if(!channels.length){setStatus('চ্যানেল সার্ভারে সংযোগ করা যায়নি','offline');countEl.textContent='Unavailable';empty.hidden=false;empty.textContent='চ্যানেল তালিকা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে Reload করুন।';showError('চ্যানেল তালিকা লোড করা যায়নি। পরে আবার চেষ্টা করুন।');return}setStatus('অফলাইন/ক্যাশড চ্যানেল তালিকা','offline')}
+ if(!active){const first=pickNext(channels.filter(c=>c.isBd))||pickNext(channels)||sortBd(channels)[0];if(first)play(first,{autoSkip:true})}}
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false;$('installTip').classList.add('show')});
+async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').hidden=true;$('installTip').classList.remove('show')}
+$('installBtn').onclick=installApp;$('tipInstallBtn').onclick=installApp;
+window.addEventListener('appinstalled',()=>{$('installTip').classList.remove('show');$('installBtn').hidden=true;setStatus('BanglaBeam ইনস্টল হয়েছে','online')});
+if('serviceWorker'in navigator&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>console.info('BanglaBeam service worker ready')).catch(e=>console.warn('Service worker registration failed',e)))}
+loadChannels();loadLogos();
+</script>
+</body></html>
